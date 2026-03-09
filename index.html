@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>貓咪老師的 BMI 教室</title>
+    <style>
+        :root {
+            --cat-pink: #ffafcc;
+            --cat-blue: #a2d2ff;
+            --cat-yellow: #ffcc00;
+            --cat-red: #ff4d4d;
+            --cat-brown: #b08968;
+            --bg-color: #fefae0;
+            --cat-green: #00b894;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#faedcd 2px, transparent 2px);
+            background-size: 30px 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .calculator-card {
+            background: #fff;
+            width: 100%;
+            max-width: 450px;
+            padding: 35px 25px;
+            border-radius: 40px;
+            box-shadow: 0 15px 0px #e9edc9;
+            border: 4px solid var(--cat-brown);
+            text-align: center;
+            position: relative;
+        }
+
+        /* 貓耳朵裝飾 */
+        .calculator-card::before, .calculator-card::after {
+            content: '';
+            position: absolute;
+            top: -22px;
+            width: 45px;
+            height: 45px;
+            background: #fff;
+            border: 4px solid var(--cat-brown);
+            border-radius: 10px;
+            z-index: -1;
+        }
+        .calculator-card::before { left: 40px; transform: rotate(-15deg); }
+        .calculator-card::after { right: 40px; transform: rotate(15deg); }
+
+        h1 {
+            color: var(--cat-brown);
+            margin-bottom: 25px;
+            font-size: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            flex: 1;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--cat-brown);
+            margin-bottom: 6px;
+            padding-left: 5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 3px solid #faedcd;
+            border-radius: 20px;
+            font-size: 16px;
+            outline: none;
+            background: #fff;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--cat-pink);
+            background: #fff9fb;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--cat-pink);
+            color: white;
+            border: 3px solid var(--cat-brown);
+            border-radius: 25px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+            box-shadow: 0 5px 0 var(--cat-brown);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--cat-brown);
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 var(--cat-brown);
+        }
+
+        /* 結果區塊 */
+        #result-display {
+            margin-top: 25px;
+            display: none;
+            padding: 20px;
+            background: #fff9fb;
+            border-radius: 30px;
+            border: 2px dashed var(--cat-pink);
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .cat-animation {
+            font-size: 60px;
+            margin-bottom: 10px;
+            display: block;
+            animation: catWiggle 2s infinite;
+        }
+
+        @keyframes catWiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .bmi-number {
+            font-size: 44px;
+            font-weight: 900;
+            margin: 0;
+            color: var(--cat-brown);
+        }
+
+        /* 提示資訊區 */
+        .info-bubble {
+            background: #fff;
+            border-radius: 15px;
+            padding: 12px;
+            margin-top: 15px;
+            border: 2px solid #eee;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #444;
+        }
+
+        .info-bubble b { color: var(--cat-brown); }
+
+        .range-box {
+            background: #f0fdf4;
+            color: var(--cat-green);
+            border: 1px solid #dcfce7;
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .warning-box {
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 10px;
+            border: 1px solid transparent;
+        }
+
+        /* 飲食建議 */
+        .diet-box {
+            margin-top: 15px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid var(--cat-brown);
+            text-align: left;
+        }
+
+        .diet-box::before {
+            content: '🍱 貓咪老師的營養建議：';
+            display: block;
+            font-size: 14px;
+            color: var(--cat-brown);
+            font-weight: bold;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .diet-list {
+            font-size: 13px;
+            margin: 0;
+            padding-left: 20px;
+            color: #555;
+        }
+
+        /* 底部知識區 */
+        .footer-note {
+            margin-top: 25px;
+            font-size: 12px;
+            color: #999;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .progress-wrap {
+            height: 10px;
+            background: #eee;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 2px solid var(--cat-brown);
+            overflow: hidden;
+        }
+
+        #meter-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 1s ease, background-color 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-card">
+        <h1><span>🐾</span> 貓咪 BMI 教室 <span>🐾</span></h1>
+        
+        <div class="input-row">
+            <div class="input-group">
+                <label>身高 (cm)</label>
+                <input type="number" id="height" placeholder="170" step="0.1">
+            </div>
+            <div class="input-group">
+                <label>體重 (kg)</label>
+                <input type="number" id="weight" placeholder="60" step="0.1">
+            </div>
+        </div>
+
+        <button onclick="calculateBMI()">幫我算算喵！</button>
+
+        <div id="result-display">
+            <span id="cat-emoji" class="cat-animation">🐱</span>
+            <div id="bmi-val" class="bmi-number">0.0</div>
+            <div id="status-text" style="font-weight: bold; margin-bottom: 5px;">喵嗚～</div>
+            
+            <div id="ideal-range" class="range-box">
+                <!-- 理想體重範圍 -->
+            </div>
+
+            <div id="warning-msg" class="warning-box">
+                <!-- 警戒線提示 -->
+            </div>
+
+            <div class="progress-wrap">
+                <div id="meter-bar"></div>
+            </div>
+
+            <div class="diet-box">
+                <ul id="diet-advice" class="diet-list"></ul>
+            </div>
+            
+            <div id="cheer-msg" style="font-style: italic; font-size: 12px; color: #aaa; margin-top: 10px;"></div>
+        </div>
+
+        <div class="footer-note" onclick="alert('BMI (Body Mass Index) 是國際公認評估肥胖程度的指標。\n公式：體重(kg) / 身高²(m²)\n\n貓咪老師提醒：雖然 BMI 很重要，但體脂肪率也很關鍵喵！')">
+            什麼是 BMI 喵？點我了解更多
+        </div>
+    </div>
+
+    <script>
+        const cheerQuotes = [
+            "今天的主人也充滿活力喵！",
+            "健康就是最大的財富喵～",
+            "不管數字多少，你都是最棒的主人喵！",
+            "記得多喝水，皮膚會變漂亮喵！",
+            "運動完記得摸摸我的頭喵～"
+        ];
+
+        function calculateBMI() {
+            const hVal = parseFloat(document.getElementById('height').value);
+            const wVal = parseFloat(document.getElementById('weight').value);
+            
+            if (!hVal || !wVal || hVal <= 0 || wVal <= 0) {
+                alert("主人，請輸入正確的身高體重喵！🐾");
+                return;
+            }
+
+            const hM = hVal / 100;
+            const bmi = (wVal / (hM * hM)).toFixed(1);
+            
+            // 計算理想體重範圍 (BMI 18.5 ~ 24)
+            const lowWeight = (18.5 * (hM * hM)).toFixed(1);
+            const highWeight = (24 * (hM * hM)).toFixed(1);
+
+            const display = document.getElementById('result-display');
+            const bmiElement = document.getElementById('bmi-val');
+            const statusElement = document.getElementById('status-text');
+            const emojiElement = document.getElementById('cat-emoji');
+            const dietElement = document.getElementById('diet-advice');
+            const warningElement = document.getElementById('warning-msg');
+            const rangeElement = document.getElementById('ideal-range');
+            const cheerElement = document.getElementById('cheer-msg');
+            const bar = document.getElementById('meter-bar');
+
+            display.style.display = 'block';
+
+            // 動態數字效果
+            animateValue(bmiElement, 0, bmi, 1000);
+
+            // 隨機鼓勵話語
+            cheerElement.innerText = "✨ " + cheerQuotes[Math.floor(Math.random() * cheerQuotes.length)];
+
+            // 理想範圍顯示
+            rangeElement.innerHTML = `您的理想體重範圍為：<b>${lowWeight} ~ ${highWeight}</b> kg`;
+
+            // 過重提醒
+            const diff = (highWeight - wVal).toFixed(1);
+            if (diff > 0) {
+                warningElement.innerHTML = `🔔 距離「過重」還有 <b>${diff}</b> kg 的空間喵！`;
+                warningElement.style.color = "#444";
+                warningElement.style.backgroundColor = "#f1f2f6";
+                warningElement.style.borderColor = "#dfe6e9";
+            } else if (diff < 0) {
+                warningElement.innerHTML = `⚠️ 警告：已超過健康上限 <b>${Math.abs(diff)}</b> kg 喵！`;
+                warningElement.style.color = "var(--cat-red)";
+                warningElement.style.backgroundColor = "#fff4f4";
+                warningElement.style.borderColor = "#fab1a0";
+            } else {
+                warningElement.innerHTML = `🎯 剛好在完美的臨界點喵！`;
+            }
+
+            // 狀態與建議
+            let status = "";
+            let emoji = "";
+            let color = "";
+            let percent = 0;
+            let advice = [];
+
+            if (bmi < 18.5) {
+                emoji = "🐱☁️"; status = "主人太輕了喵！"; color = "var(--cat-blue)"; percent = 25;
+                advice = ["增加蛋白質攝取（肉、蛋、豆）", "可以適量增加健康的澱粉", "搭配肌力訓練增加肌肉量喵！"];
+            } else if (bmi < 24) {
+                emoji = "🐱✨"; status = "太棒了！黃金比例喵！"; color = "var(--cat-green)"; percent = 50;
+                advice = ["繼續保持均衡飲食喵！", "多吃深色蔬菜補充微量元素", "規律運動是維持青春的秘訣"];
+            } else if (bmi < 27) {
+                emoji = "🐱🍎"; status = "稍微圓滾了一點喵～"; color = "var(--cat-yellow)"; percent = 75;
+                advice = ["少喝含糖飲料，多喝純水", "晚餐可以少吃一點點澱粉", "每天多走路 10 分鐘試試看喵！"];
+            } else {
+                emoji = "🐱🍔"; status = "要注意健康管理了喵！"; color = "var(--cat-red)"; percent = 95;
+                advice = ["建議諮詢營養師調整飲食結構", "戒掉精緻糖與油炸食物", "每天進行 30 分鐘有氧運動喵！"];
+            }
+
+            setTimeout(() => {
+                emojiElement.innerText = emoji;
+                statusElement.innerText = status;
+                statusElement.style.color = color;
+                bmiElement.style.color = color;
+                bar.style.width = percent + "%";
+                bar.style.backgroundColor = color;
+                dietElement.innerHTML = advice.map(item => `<li>${item}</li>`).join('');
+            }, 100);
+        }
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = (progress * (end - start) + start).toFixed(1);
+                if (progress < 1) window.requestAnimationFrame(step);
+            };
+            window.requestAnimationFrame(step);
+        }
+    </script>
+</body>
+</html>
